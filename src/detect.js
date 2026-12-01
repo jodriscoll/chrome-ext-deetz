@@ -417,7 +417,9 @@
       const version = mode(o.vers);
       if (o.urls.length) o.urls.forEach((u) => hit(found, rule, { type: 'url', value: u }, version, PRIO.ver + 1));
       else hit(found, rule, { type: 'html', value: `/wp-content/${o.mu ? 'mu-plugins' : 'plugins'}/${slug}/ referenced in page source` }, null);
-      if (o.mu) found.get(rule.id).tags.add('must-use');
+      const pe = found.get(rule.id);
+      pe.slug = slug;
+      if (o.mu) { pe.mu = true; pe.tags.add('must-use'); }
     }
 
     const themeInfos = [];
@@ -449,6 +451,90 @@
       }
       if (slug && /tailwind/i.test(css)) e.tags.add('Tailwind');
     }
+  }
+
+  const WP_CORE_NS = new Set(['oembed', 'wp', 'wp-site-health', 'wp-block-editor', 'wp-abilities', 'wp-global-styles', 'wp-block-patterns']);
+  const WP_NS_SLUG = {
+    yoast: 'wordpress-seo', complianz: 'complianz-gdpr', gf: 'gravityforms', itsec: 'better-wp-security', acf: 'advanced-custom-fields',
+    wc: 'woocommerce', 'wc-store': 'woocommerce', 'wc-admin': 'woocommerce', 'wc-analytics': 'woocommerce', 'wc-telemetry': 'woocommerce',
+    jetpack: 'jetpack', wpcom: 'jetpack', 'my-jetpack': 'jetpack', tribe: 'the-events-calendar',
+    'wp-2fa-methods': 'wp-2fa', 'wp-2fa-passkeys': 'wp-2fa', 'contact-form-7': 'contact-form-7',
+  };
+
+  const WP_REST_SIGNS = [
+    ['advanced-custom-fields-pro', 'Advanced Custom Fields', /"acf-disabled"|"_acf_[a-z_]+"|"acf":/g],
+    ['duplicate-post', 'Yoast Duplicate Post', /"dp-rewrite-republish"|"_dp_[a-z_]+"/g],
+    ['wordpress-seo', 'Yoast SEO', /"_yoast_wpseo_[a-z_]+"|"yoast_head(?:_json)?"/g],
+    ['wordpress-seo', 'Yoast SEO', /\\?\/yoast\\?\/v1\\?\/(?:link_suggestions|prominent_words|ai_generator)/g, 'Premium'],
+    ['seo-by-rank-math', 'Rank Math SEO', /"rank_math_[a-z_]+"/g],
+    ['all-in-one-seo-pack', 'All in One SEO', /"_aioseo_[a-z_]+"|"aioseo_[a-z_]+"/g],
+    ['wp-seopress', 'SEOPress', /"_seopress_[a-z_]+"/g],
+    ['elementor', 'Elementor', /"_elementor_[a-z_]+"/g],
+    ['beaver-builder-lite-version', 'Beaver Builder', /"_fl_builder_[a-z_]+"/g],
+    ['sitepress-multilingual-cms', 'WPML', /"wpml_[a-z_]+"|"_wpml_[a-z_]+"/g],
+    ['polylang', 'Polylang', /"pll_[a-z_]+"/g],
+    ['the-events-calendar', 'The Events Calendar', /"tribe_events(?:_cat)?"/g],
+    ['woocommerce', 'WooCommerce', /"product_cat"|"_wc_[a-z_]+"/g],
+    ['complianz-gdpr', 'Complianz', /"cmplz_[a-z_]+"/g],
+    ['gravityforms', 'Gravity Forms', /"gf_[a-z_]+"/g],
+  ];
+
+  async function wordpressRest(ctx, found) {
+    if (!found.has('wordpress')) return;
+    const link = document.querySelector('link[rel="https://api.w.org/"]');
+    const url = abs(link ? link.getAttribute('href') : '/wp-json/');
+    if (!url || !sameOrigin(url)) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    let text, namespaces;
+    try {
+      const res = await fetch(url, { credentials: 'omit', signal: ctrl.signal });
+      if (!res.ok) return;
+      text = await res.text();
+      namespaces = JSON.parse(text).namespaces;
+    } catch { return; } finally { clearTimeout(t); }
+    if (!Array.isArray(namespaces)) return;
+    for (const [slug, name, re, tag] of WP_REST_SIGNS) {
+      const seen = new Map();
+      for (const m of text.matchAll(re)) seen.set(m[0], (seen.get(m[0]) || 0) + 1);
+      if (!seen.size) continue;
+      const total = [...seen.values()].reduce((a, b) => a + b, 0);
+      const rule = WP_SLUGS.get(slug) || { id: 'wp:' + slug, name, cat: 'plugins', auto: true };
+      const sample = [...seen.keys()].slice(0, 3).map((k) => k.replace(/\\/g, '')).join(', ');
+      const e = hit(found, rule, { type: 'rest', value: `${url} has ${sample}`, note: `×${total}` });
+      e.tags.add(tag || 'REST API');
+    }
+    for (const ns of namespaces) {
+      const prefix = String(ns).split('/')[0].toLowerCase();
+      if (!prefix || WP_CORE_NS.has(prefix)) continue;
+      const slug = WP_NS_SLUG[prefix] || prefix;
+      const rule = WP_SLUGS.get(slug) || BY_ID.get('wp:' + slug) || { id: 'wp:' + slug, name: pretty(slug), cat: 'plugins', auto: true };
+      hit(found, rule, { type: 'rest', value: `${url} namespace ${ns}` }).tags.add('REST API');
+    }
+  }
+
+  async function wordpressReadmes(ctx, found) {
+    if (!found.has('wordpress')) return;
+    const own = ctx.urls.map((u) => /^(.*?\/(?:wp-content|app))\/(?:plugins|mu-plugins|themes)\//i.exec(u)).find((m) => m && sameOrigin(m[1]));
+    const base = own ? own[1] : location.origin + '/wp-content';
+    const todo = [...found.entries()].filter(([id, e]) => id.startsWith('wp:') && !e.vers.length).slice(0, 25);
+    const versionFor = async (id, e) => {
+      const slugs = e.slug ? [e.slug] : [...(e.rule.wpSlug || [id.slice(3)])];
+      const dirs = e.mu ? ['mu-plugins'] : ['plugins', 'mu-plugins'];
+      for (const slug of slugs.slice(0, 3)) {
+        for (const dir of dirs) {
+          const url = `${base}/${dir}/${slug}/readme.txt`;
+          const txt = await readHead(url, 2048);
+          if (!txt || !/^\s*===.+===/m.test(txt)) continue;
+          const m = /^\s*Stable tag:\s*(\d+(?:\.\d+){0,3})\s*$/mi.exec(txt);
+          if (!m) return;
+          e.vers.push({ v: m[1], prio: PRIO.file, from: 'file' });
+          e.ev.push({ type: 'file', value: url, note: `Stable tag: ${m[1]}` });
+          return;
+        }
+      }
+    };
+    for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(([id, e]) => versionFor(id, e).catch(() => {})));
   }
 
   const mode = (arr) => {
@@ -683,6 +769,9 @@
     }
   }
 
+  const PARENTS = [[/^wpt?:/, 'wordpress'], [/^shop(?:app)?:/, 'shopify'], [/^craft:/, 'craft']];
+  const parentOf = (id, rule) => rule.parent || (PARENTS.find(([re]) => re.test(id)) || [])[1] || null;
+
   function pickVersion(vers) {
     if (!vers.length) return null;
     const s = new Map();
@@ -728,9 +817,37 @@
     };
   }
 
+  const JS_TYPE = /^(?:module|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
+  async function contentBlocker() {
+    let cosmetic = false;
+    const bait = document.createElement('div');
+    bait.className = 'ad ads adsbox ad-banner ad-placement ad-slot pub_300x250 pub_728x90 textads banner_ad';
+    bait.setAttribute('aria-hidden', 'true');
+    bait.style.cssText = 'position:absolute;left:-10000px;top:-10000px;width:1px;height:1px;pointer-events:none';
+    bait.textContent = '\u00a0';
+    try {
+      (document.body || document.documentElement).appendChild(bait);
+      await new Promise((r) => setTimeout(r, 150));
+      const cs = getComputedStyle(bait);
+      cosmetic = !bait.isConnected || cs.display === 'none' || cs.visibility === 'hidden' || bait.offsetHeight === 0;
+    } catch {} finally { bait.remove(); }
+
+    const loaded = new Set(performance.getEntriesByType('resource').map((e) => e.name));
+    const hosts = new Map();
+    if (loaded.size < 240) {
+      for (const el of document.querySelectorAll('script[src]')) {
+        if (el.noModule || (el.type && !JS_TYPE.test(el.type))) continue;
+        const u = el.src;
+        if (!/^https?:/i.test(u) || loaded.has(u)) continue;
+        try { const h = new URL(u).host; if (h !== location.host) hosts.set(h, (hosts.get(h) || 0) + 1); } catch {}
+      }
+    }
+    return { cosmetic, hosts: [...hosts.keys()] };
+  }
+
   async function scan({ globals = {} } = {}) {
     const t0 = performance.now();
-    const [headers, code] = await Promise.all([fetchHeaders(), collectCode()]);
+    const [headers, code, blocker] = await Promise.all([fetchHeaders(), collectCode(), contentBlocker()]);
     const banners = code.map((f) => ({ url: f.url, text: f.text.slice(0, 4096) }));
     const ctx = {
       urls: collectUrls(),
@@ -748,6 +865,8 @@
       try { matchRule(rule, ctx, found); } catch (err) { console.debug('[Deetz] rule failed', rule.id, err); }
     }
     await wordpressAssets(ctx, found);
+    await wordpressRest(ctx, found);
+    await wordpressReadmes(ctx, found);
     const maps = await readSourceMaps(code);
     for (const fn of [fontsInUse, languageLevel, securityHeaders, packagesFromUrls]) {
       try { fn(ctx, found); } catch (err) { console.debug('[Deetz]', fn.name, err); }
@@ -786,6 +905,7 @@
         auto: !!e.rule.auto,
         note: e.rule.note || null,
         label: e.label || null,
+        parent: parentOf(id, e.rule),
       });
     }
     items.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -804,6 +924,7 @@
         firstParty: maps.firstParty,
       } },
       headersOk: !!headers,
+      blocker: blocker.cosmetic || blocker.hosts.length ? blocker : null,
       signedIn: document.getElementById('wpadminbar') ? 'WordPress' : null,
     };
   }

@@ -21,9 +21,11 @@ To read details the page itself doesn't expose, Deetz makes a few requests **to 
 
 - It requests the current page again to read its response headers (for example, `server` or `strict-transport-security`).
 - It downloads the page's own JavaScript and CSS files, and a WordPress theme's `style.css`, to look for library signatures and version banners. It also fetches source maps that the site itself publishes.
+- On WordPress sites, it reads the site's public REST API index (`/wp-json/`, the address the page itself links to) without cookies, to list the plugins that register API routes.
+- On WordPress sites, for a plugin whose version the page doesn't show, it reads the first 2 KB of that plugin's public `readme.txt`, which states its version.
 - For a few public CDNs that allow it (for example, jsDelivr, unpkg, cdnjs), it downloads the same JavaScript and CSS files the page already loaded.
 
-These are the same files your browser already downloads when it shows the page. Requests to the site's own origin include your normal cookies for that site, exactly like the page's own requests. Nothing is sent to the developer of Deetz or to anyone else.
+These are the same files your browser already downloads when it shows the page, plus the public REST index above. Requests to the site's own origin include your normal cookies for that site, exactly like the page's own requests. Nothing is sent to the developer of Deetz or to anyone else.
 
 ## Watch mode and Activity
 

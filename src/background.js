@@ -34,8 +34,12 @@ chrome.action.onClicked.addListener(async (tab) => {
     }
     await chrome.tabs.sendMessage(tab.id, { type: 'deetz:toggle' });
   } catch (err) {
+    const isFile = /^file:/i.test(tab.url || '');
+    const why = isFile && !(await chrome.extension.isAllowedFileSchemeAccess()) ? 'file' : 'blocked';
     chrome.action.setBadgeText({ tabId: tab.id, text: '' });
-    chrome.action.setTitle({ tabId: tab.id, title: "No Deetz here. Chrome doesn't let extensions scan its own pages." });
+    chrome.action.setTitle({ tabId: tab.id, title: why === 'file' ? 'Deetz needs "Allow access to file URLs" to scan local files.' : "No Deetz here. Chrome doesn't let extensions scan its own pages." });
+    await chrome.action.setPopup({ tabId: tab.id, popup: `src/blocked.html?why=${why}` });
+    if (chrome.action.openPopup) chrome.action.openPopup({ windowId: tab.windowId }).catch(() => {});
   }
 });
 
@@ -43,6 +47,7 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status === 'loading') {
     chrome.action.setBadgeText({ tabId, text: '' });
     chrome.action.setIcon({ tabId, path: ACTION_ICONS[scheme || 'dark'] }).catch(() => {});
+    chrome.action.setPopup({ tabId, popup: '' });
   }
 });
 

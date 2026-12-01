@@ -75,7 +75,7 @@ About 950 rules across 20 categories, plus detectors that need no list (any Word
 ## Install
 
 ### From the Chrome Web Store
-_Coming soon._
+Install [Deetz from the Chrome Web Store](https://chromewebstore.google.com/detail/deetz/bpnccnmgnmkkikihjogjpbbdkclphpfh).
 
 ### From source
 1. Clone or download this repository.
@@ -84,6 +84,11 @@ _Coming soon._
 4. Pin Deetz, open any site, and click its icon (or press **Alt+Shift+D**).
 
 After pulling changes, click ↻ on the Deetz card in `chrome://extensions`, then reload the page you're scanning.
+
+A source copy gets its own extension ID, so it can sit next to the Web Store install. You don't need to remove the store version. Both are named Deetz; the source copy is the card marked **Unpacked extension** in `chrome://extensions`. **Alt+Shift+D** goes to whichever copy claimed it first, and you can reassign it at `chrome://extensions/shortcuts`.
+
+### Local files
+Chrome blocks every extension from `file://` pages until you allow it. To scan a local HTML file, open Deetz's details in `chrome://extensions` and turn on **Allow access to file URLs**, then reload the page. If it's off, clicking Deetz on a local file opens a popup with a button that goes straight to that setting.
 
 ## Usage
 
@@ -111,11 +116,12 @@ A scan gathers, all inside the browser:
 
 1. **URLs** from the DOM and the Performance API (scripts, styles, images, fonts, fetch/XHR).
 2. **HTML, meta tags, cookie names**, and **response headers** (a same-origin re-request of the page).
+   On WordPress, also the public REST index (`/wp-json/`), whose namespaces name the plugins that register API routes, including ones that load nothing on the page, plus the fields, statuses and meta keys plugins add to it. A plugin whose version the page doesn't show gets it from its public `readme.txt`.
 3. **JS globals** from the page's own world, plus React and Vue instances attached to DOM nodes.
 4. **Code:** the full text of the page's JS and CSS (same-origin and CORS-friendly CDNs), used for bundle signatures, license banners, language level, API routes and source maps.
 5. **Fonts** from `document.fonts`.
 
-Then rules match, derived detectors run (WordPress folders, fonts, language level, source maps, security headers, Supabase traffic), provenance is attached, and implications are added (WordPress implies PHP and MySQL).
+Then rules match, derived detectors run (WordPress folders and the public REST API index, fonts, language level, source maps, security headers, Supabase traffic), provenance is attached, and implications are added (WordPress implies PHP and MySQL).
 
 | Path | Role |
 |---|---|
@@ -123,6 +129,7 @@ Then rules match, derived detectors run (WordPress folders, fonts, language leve
 | [`src/detect.js`](src/detect.js) | Detection engine and source search. No `chrome.*` APIs, so it runs in any page |
 | [`src/panel.js`](src/panel.js) | The panel UI: shadcn/ui's design system in plain DOM, inside a closed Shadow DOM in the browser's top layer |
 | [`src/background.js`](src/background.js) | Service worker: injection, MAIN-world readers, network hook, toolbar icon and badge |
+| [`src/blocked.html`](src/blocked.html) | Popup shown when Chrome won't let Deetz into a tab: a local file without file access, or a Chrome page |
 | [`design/`](design) | SVG masters for every icon, and the renderer |
 | [`tests/`](tests) | End-to-end tests and fixture sites |
 | [`docs/`](docs) | Privacy policy |
@@ -136,7 +143,11 @@ Deetz only knows what reaches the browser. It **can't** see:
 
 - Services called only from a server: email (Resend, SendGrid, Postmark), databases, payment webhooks, queues.
 - Server-side frameworks that leave no trace in HTML, headers or cookies.
+- WordPress plugins that only work in the admin or on the server and register no public REST routes (for example caching, mail, cron and backup tools).
+- Anything an ad blocker or privacy extension stops from loading. Deetz warns at the top of the panel when it sees one at work; pause it on the site and rescan.
 - Anything behind a login you haven't passed, or code that hasn't loaded yet (use Watch while you click around).
+- Hosting, server and security headers on local `file://` pages. There's no server, so the panel says so and lists what it found in the page itself.
+- Chrome's own pages (`chrome://`, the New Tab page, the Chrome Web Store). Chrome doesn't let extensions run there, and Deetz shows a popup saying so.
 - Source-level details (TypeScript, exact package list) unless the site publishes source maps.
 
 When a page calls API routes, the Page and Activity tabs say so explicitly.

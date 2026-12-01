@@ -4,6 +4,35 @@ All notable changes to Deetz are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.4.0] - December 1, 2026
+
+### Added
+- **WordPress plugins from the REST API:** Deetz reads the site's public `/wp-json/` index and lists every plugin that registers routes there, including ones that load nothing on the page (on taoti.com: Redirection, Safe SVG, Duplicate Post, WP 2FA, Regenerate Thumbnails and a custom security plugin). Evidence shows the namespace.
+- **WordPress plugin fingerprints in the REST index:** beyond route namespaces, Deetz reads the post statuses, meta keys and fields plugins add to `/wp-json/`, with a match count. Finds Advanced Custom Fields (`acf-disabled`, `_acf_changed`), Duplicate Post, Yoast SEO and Yoast SEO Premium, Rank Math, All in One SEO, SEOPress, Elementor, Beaver Builder, WPML, Polylang, The Events Calendar, WooCommerce, Complianz and Gravity Forms.
+- **Stack summary:** the Stack tab opens with the named stack the detections add up to (LAMP, LEMP, Ruby on Rails, Django, .NET, Jamstack or Node.js). Click it for a one-line reason and a link to learn more.
+- **Resize from any edge or corner** of the panel.
+- **More plugin versions:** for WordPress plugins whose version the page doesn't show, Deetz reads the version from the plugin's public `readme.txt`.
+- Scrolling over the panel no longer scrolls the page behind it, even at the top or end of the list.
+- **Parent and child rows:** in the All tab, a CMS's theme, plugins and apps are nested under it (WordPress, Shopify, Craft CMS) as a tree: a curved connector to each child, a count where the branch starts, and slightly smaller text for children.
+- **Ad blocker warning:** when an ad blocker or privacy extension hides a test ad or stops the page's scripts from loading, an amber "Scan Limited" notice appears at the top of the All and Services tabs. Click it for what was blocked and what to do.
+- **Chat and chatbot widgets:** Zoho SalesIQ, plus Zoho CRM, PageSense, Forms and Campaigns, JivoChat, Pure Chat, Kommunicate, Landbot, Podium, Birdeye, HelpCrunch, Chaport, Trengo, Gladly, Ada, Salesforce Chat, Dynamics 365 Chat, Twilio Flex Webchat, Comm100, SnapEngage, LiveAgent, Sprinklr, Tiledesk, Zowie, Yellow.ai, Haptik, Verloop, ManyChat, ChatBot, Botsonic, CustomGPT, Microsoft Bot Framework Web Chat, Dialogflow Messenger, IBM watsonx Assistant, Facebook Customer Chat and WhatsApp chat links. HubSpot is also detected from its chat script.
+- Late-load detection also rescans when a page adds a custom element, such as a chat widget's `<df-messenger>`.
+- Rules for Regenerate Thumbnails and WP 2FA.
+- **Local files:** clicking Deetz on a `file://` page without file access now opens a popup that explains Chrome's **Allow access to file URLs** setting, with a button that opens it. With access on, the panel scans the page and notes that it's a local file, with no server, headers or hosting to detect.
+
+### Fixed
+- Clicking Deetz on a page Chrome won't let extensions into (a local file without file access, `chrome://` pages, the New Tab page, the Chrome Web Store) did nothing. It now opens a popup that says why.
+- Local files each keep their own "new / gone" history instead of sharing one.
+- Yoast SEO Premium sites showed the Premium version as Yoast SEO's version. It now shows Yoast SEO's own version, tagged Premium.
+
+### Changed
+- Headings and category names use title case (for example, "JavaScript Libraries", "Gone Since Last Scan").
+- The "new since" notice is replaced by a small "Updated" time beside the Rescan button. It fades after a few seconds and comes back on hover. New rows still get a dot, and removed ones are listed under "Gone Since Last Scan".
+- Tree lines under a parent are a solid color, so overlapping segments no longer look darker.
+
+### Removed
+- The "Every technology Deetz found on this page." line under the All tab.
+
 ## [0.3.0] - November 18, 2026
 
 ### Added

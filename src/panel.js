@@ -6,10 +6,10 @@
   const CATS = new Map(DeetzDetect.CATEGORIES);
   const CAT_ORDER = DeetzDetect.CATEGORIES.map((c) => c[0]);
   const UI_KEY = 'deetz:ui';
-  const LAST_KEY = 'deetz:last:' + location.host;
+  const LAST_KEY = 'deetz:last:' + (location.host || location.href);
 
   const TABS = [
-    { id: 'all', label: 'All', desc: 'Every technology Deetz found on this page.' },
+    { id: 'all', label: 'All' },
     { id: 'stack', label: 'Stack', cats: ['cms', 'headless', 'commerce', 'frameworks', 'libs', 'ai', 'ui', 'fonts', 'build', 'packages'], desc: 'CMS, frameworks, libraries, styling, fonts, and how the code was built.' },
     { id: 'plugins', label: 'Plugins', cats: ['theme', 'plugins'], desc: 'Themes, CMS plugins, and extensions.' },
     { id: 'services', label: 'Services', cats: ['analytics', 'monitoring', 'marketing', 'ads', 'widgets'], desc: 'Third-party analytics, tags, ads, monitoring, and embeds.' },
@@ -54,6 +54,7 @@
     search: lu('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', 14),
     chevron: lu('<path d="m9 18 6-6-6-6"/>', 14),
     check: lu('<path d="M20 6 9 17l-5-5"/>', 12),
+    layers: lu('<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>', 14),
     info: lu('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', 14),
     alert: lu('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', 14),
     file: lu('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>', 13),
@@ -109,7 +110,10 @@ svg{flex:none;display:block}
 .live:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,#22c55e 22%,transparent)}
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.35}}
 .title span{display:block;font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.actions{display:flex;gap:2px}
+.actions{display:flex;align-items:center;gap:2px}
+.since{margin-right:4px;font-size:11px;color:var(--muted-foreground);white-space:nowrap;font-variant-numeric:tabular-nums;cursor:default;opacity:0;animation:since-fade 6s ease forwards;transition:opacity .25s}
+.since:hover,.since:has(+ .btn:hover){animation:none;opacity:1}
+@keyframes since-fade{0%,70%{opacity:1}100%{opacity:0}}
 
 .btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:calc(var(--radius) - 2px);color:var(--muted-foreground);transition:background .15s,color .15s}
 .btn:hover{background:var(--accent);color:var(--accent-foreground)}
@@ -139,12 +143,36 @@ svg{flex:none;display:block}
 .alerts{display:grid;gap:6px;padding:8px 12px 0}
 .alert{display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;line-height:1.45;background:var(--card)}
 .alert svg{margin-top:1px;color:var(--muted-foreground)}
+.alert.warn{border-color:color-mix(in oklab,#f59e0b 35%,var(--border));background:color-mix(in oklab,#f59e0b 9%,var(--card));color:var(--foreground)}
 .alert.warn svg{color:#f59e0b}
+.alert.note{background:color-mix(in oklab,var(--muted) 45%,var(--card))}
+.alert.fold{display:block;padding:0}
+.fold-head{display:grid;grid-template-columns:14px 1fr 14px;gap:8px;align-items:start;width:100%;padding:8px 10px;border:0;border-radius:inherit;text-align:left}
+.fold-head svg{margin-top:1px;color:var(--muted-foreground)}
+.alert.warn .fold-head>svg:first-child{color:#f59e0b}
+.alert.warn .fold-head:hover{background:color-mix(in oklab,#f59e0b 6%,transparent)}
+.alert.note .fold-head:hover{background:color-mix(in oklab,var(--muted) 50%,transparent)}
+.fold-head .chev{transition:transform .15s}
+.alert.open .fold-head .chev{transform:rotate(90deg)}
+.fold-more{padding:0 10px 9px 32px;color:var(--muted-foreground)}
+.fold-more p{margin:0}
+.fold-more a{color:var(--foreground);text-decoration:underline;text-underline-offset:2px}
 .alert.ok{color:var(--foreground)}.alert.ok svg{color:#22c55e}
 
-.body{overflow:auto;flex:1;padding:10px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.body{overflow:auto;overscroll-behavior:contain;flex:1;padding:10px 12px 12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 .list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.item+.item{border-top:1px solid var(--border)}
+.item+.item,.kids+.item{border-top:1px solid var(--border)}
+.kids{--tree:color-mix(in oklab,var(--muted-foreground) 40%,var(--card));position:relative;display:grid;gap:1px;padding:8px 6px 8px 24px}
+.kids>.kn{position:absolute;left:13.5px;top:-5px;transform:translateX(-50%);z-index:1;min-width:16px;height:16px;padding:0 4px;border:1px solid var(--tree);border-radius:8px;background:var(--card);color:var(--muted-foreground);font-size:9.5px;font-weight:500;line-height:14px;text-align:center;font-variant-numeric:tabular-nums}
+.kids .item{position:relative;border:0;border-radius:calc(var(--radius) - 2px)}
+.kids .item::before{content:"";position:absolute;left:-10.5px;top:-9px;width:9px;height:24px;border-left:1px solid var(--tree);border-bottom:1px solid var(--tree);border-bottom-left-radius:8px;pointer-events:none}
+.kids .item:not(:last-child)::after{content:"";position:absolute;left:-10.5px;top:0;bottom:-1px;border-left:1px solid var(--tree);pointer-events:none}
+.kids .row{min-height:30px;padding:5px 8px;border-radius:calc(var(--radius) - 2px)}
+.kids .row .dot{display:none}
+.kids .row .nm{font-size:12px;font-weight:400;color:color-mix(in oklab,var(--foreground) 85%,var(--muted-foreground))}
+.kids .row .ver{font-size:11px}
+.kids .item.open .row .nm,.kids .row:hover .nm{color:var(--foreground)}
+.kids .detail{padding:2px 8px 10px}
 .row{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:7px 10px;transition:background .12s}
 .row:hover{background:color-mix(in oklab,var(--muted) 60%,transparent)}
 .row .dot{width:7px;height:7px;border-radius:2px;background:var(--c);flex:none}
@@ -225,10 +253,16 @@ svg{flex:none;display:block}
 
 .grip{position:absolute;z-index:3}
 .grip-b{left:16px;right:16px;bottom:0;height:7px;cursor:ns-resize}
+.grip-t{left:16px;right:16px;top:0;height:5px;cursor:ns-resize}
+.grip-r{right:0;top:16px;bottom:16px;width:5px;cursor:ew-resize}
 .grip-b:after{content:"";position:absolute;left:50%;bottom:2px;width:28px;height:3px;margin-left:-14px;border-radius:2px;background:var(--border);transition:background .15s}
 .grip-b:hover:after,.resizing .grip-b:after{background:var(--ring)}
 .grip-l{left:0;top:16px;bottom:16px;width:6px;cursor:ew-resize}
-.grip-bl{left:0;bottom:0;width:14px;height:14px;cursor:nesw-resize;z-index:4}
+.grip-bl,.grip-tl,.grip-br,.grip-tr{width:14px;height:14px;z-index:4}
+.grip-bl{left:0;bottom:0;cursor:nesw-resize}
+.grip-tr{right:0;top:0;cursor:nesw-resize}
+.grip-tl{left:0;top:0;cursor:nwse-resize}
+.grip-br{right:0;bottom:0;cursor:nwse-resize}
 .resizing,.resizing *{user-select:none!important}
 `;
 
@@ -278,7 +312,7 @@ svg{flex:none;display:block}
     return d.toDateString() === now.toDateString() ? time : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + time;
   };
   const fmtClock = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-  const TYPE = { url: 'URL', dom: 'DOM', html: 'HTML', meta: 'META', header: 'HEADER', cookie: 'COOKIE', js: 'JS', file: 'FILE', css: 'CSS', code: 'BUNDLE', implied: 'IMPLIED', font: 'FONT', syntax: 'SYNTAX', map: 'MAP', route: 'ROUTES', host: 'HOST' };
+  const TYPE = { url: 'URL', dom: 'DOM', html: 'HTML', meta: 'META', header: 'HEADER', cookie: 'COOKIE', js: 'JS', file: 'FILE', css: 'CSS', code: 'BUNDLE', implied: 'IMPLIED', font: 'FONT', syntax: 'SYNTAX', map: 'MAP', route: 'ROUTES', host: 'HOST', rest: 'REST' };
   const items = () => (state.result ? state.result.items : []);
   const inTab = (tab, i) => (tab.id === 'all' ? i.cat !== 'misc' : (tab.cats || []).includes(i.cat));
   const sortItems = (arr) => arr.slice().sort((a, b) => CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -319,10 +353,16 @@ svg{flex:none;display:block}
   <div class="grip grip-b" data-resize="b" title="Drag to resize · double-click to reset"></div>
   <div class="grip grip-l" data-resize="l"></div>
   <div class="grip grip-bl" data-resize="bl"></div>
+  <div class="grip grip-t" data-resize="t"></div>
+  <div class="grip grip-r" data-resize="r"></div>
+  <div class="grip grip-tl" data-resize="tl"></div>
+  <div class="grip grip-tr" data-resize="tr"></div>
+  <div class="grip grip-br" data-resize="br"></div>
   <div class="head" data-drag>
     <span class="logo">${I.logo}</span>
     <div class="title"><b>Deetz${state.watch ? '<em class="live" title="Rescanning when the page changes and logging network activity">Watching</em>' : ''}</b><span title="${esc(location.href)}">${esc(location.host || location.href)}</span></div>
     <div class="actions">
+      ${sinceHTML()}
       <button class="btn ${state.scanning ? 'spin' : ''}" data-act="rescan" title="Rescan">${I.refresh}</button>
       <button class="btn ${state.watch ? 'on' : ''}" data-act="watch" title="${state.watch ? 'Watching for changes (click to stop)' : 'Watch: rescan when the page changes'}">${I.eye}</button>
       <button class="btn" data-act="theme" title="Theme: ${state.theme}">${themeIcon}</button>
@@ -336,7 +376,7 @@ svg{flex:none;display:block}
     const n = countFor(t);
     return `<button class="trigger ${t.id === state.tab ? 'active' : ''}" role="tab" data-act="tab" data-tab="${t.id}">${esc(t.label)}${n ? `<span class="n">${n}</span>` : ''}</button>`;
   }).join('')}</div><button class="searchbtn ${state.tab === 'search' ? 'active' : ''}" role="tab" data-act="tab" data-tab="search" title="Search source code">${I.search}</button></div>
-  <div class="desc">${esc(tab.desc)}</div>
+  ${tab.desc ? `<div class="desc">${esc(tab.desc)}</div>` : ''}
   ${alertsHTML()}
   <div class="body">${bodyHTML(tab)}</div>
   <div class="foot">${footHTML()}</div>
@@ -353,19 +393,56 @@ svg{flex:none;display:block}
     if (body) body.innerHTML = bodyHTML(TABS.find((t) => t.id === state.tab));
   }
 
+  const STACKS = [
+    { name: 'LEMP Stack', needs: ['php', 'mysql', 'nginx'], parts: 'Linux, Nginx, MySQL and PHP', assumed: ['Linux'], url: 'https://en.wikipedia.org/wiki/LAMP_(software_bundle)' },
+    { name: 'LAMP Stack', needs: ['php', 'mysql'], parts: 'Linux, Apache, MySQL and PHP', assumed: ['Linux', 'Apache'], url: 'https://en.wikipedia.org/wiki/LAMP_(software_bundle)' },
+    { name: 'Ruby on Rails Stack', needs: ['rails'], parts: 'Ruby on Rails, a Ruby web framework, rendering pages on the server', url: 'https://rubyonrails.org/' },
+    { name: 'Django Stack', needs: ['django'], parts: 'Django, a Python web framework, rendering pages on the server', url: 'https://www.djangoproject.com/' },
+    { name: '.NET Stack', needs: ['aspnet'], parts: "ASP.NET, Microsoft's web framework, usually on Windows and IIS", url: 'https://dotnet.microsoft.com/en-us/apps/aspnet' },
+    { name: 'Jamstack', any: ['netlify', 'vercel', 'github-pages', 'cf-pages'], without: ['php', 'ruby', 'python', 'java', 'aspnet'], parts: 'JavaScript, APIs and prebuilt markup served from a static host or CDN', url: 'https://jamstack.org/' },
+    { name: 'Node.js Stack', needs: ['node'], parts: 'JavaScript on the server with Node.js', url: 'https://nodejs.org/en/about' },
+  ];
+  function stackOf(list) {
+    const by = new Map(list.map((i) => [i.id, i]));
+    const has = (id) => by.has(id);
+    const s = STACKS.find((x) => (x.needs || []).every(has) && (!x.any || x.any.some(has)) && !(x.without || []).some(has));
+    if (!s) return null;
+    const seen = [...(s.needs || []), ...(s.any || []).filter(has)].map((id) => by.get(id))
+      .map((i) => `${i.name}${i.version ? ' ' + i.version : ''}${i.implied ? ` (implied by ${i.implied})` : ''}`);
+    const assumed = (s.assumed || []).filter((p) => !list.some((i) => i.name === p));
+    return { ...s, seen, assumed };
+  }
+  const list2 = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  function foldHTML(id, kind, icon, title, hint, more) {
+    const open = state.expanded.has('alert:' + id);
+    return `<div class="alert ${kind} fold${open ? ' open' : ''}"><button class="fold-head" data-act="row" data-id="alert:${id}">${icon}<span><b>${esc(title)}</b>${open ? '' : ` ${esc(hint)}`}</span><span class="chev">${I.chevron}</span></button>${open ? `<div class="fold-more">${more}</div>` : ''}</div>`;
+  }
+
+  function sinceHTML() {
+    const r = state.result;
+    if (!r) return '';
+    const age = Date.now() - r.at;
+    return `<span class="since" style="animation-delay:-${Math.min(age, 6000)}ms">Updated ${esc(fmtTime(r.at))}</span>`;
+  }
+
   function alertsHTML() {
     const out = [];
     const r = state.result;
+    if (r && r.blocker && (state.tab === 'all' || state.tab === 'services')) {
+      const b = r.blocker;
+      const what = [b.cosmetic ? "hid Deetz's test ad" : '', b.hosts.length ? `blocked scripts from ${b.hosts.slice(0, 4).join(', ')}${b.hosts.length > 4 ? ` and ${b.hosts.length - 4} more` : ''}` : ''].filter(Boolean).join(' and ');
+      out.push(foldHTML('blocker', 'warn', I.alert, 'Scan Limited', 'Click to see more.',
+        `<p>An ad blocker or privacy extension looks active here. It ${esc(what)}, so anything it stops won't show up. Pause it on this site and rescan for the full picture.</p>`));
+    }
+    const stack = r && state.tab === 'stack' ? stackOf(items()) : null;
+    if (stack) {
+      out.push(foldHTML('stack', 'note', I.layers, stack.name, 'Click to learn more.',
+        `<p>${esc(stack.parts)}. Found ${esc(list2(stack.seen))}.${stack.assumed.length ? ` ${esc(list2(stack.assumed))} ${stack.assumed.length > 1 ? 'are' : 'is'} the usual pairing, not confirmed.` : ''} <a href="${esc(stack.url)}" target="_blank" rel="noopener noreferrer">Learn more</a></p>`));
+    }
     if (r && r.signedIn) out.push(`<div class="alert warn">${I.alert}<div>You're signed in to ${esc(r.signedIn)}, so this includes scripts only signed-in users get. Rescan signed out to see the public site.</div></div>`);
     if (!state.globalsOk) out.push(`<div class="alert">${I.info}<div>Page JavaScript wasn't readable (access ends when the tab navigates). Click the Deetz toolbar icon to restore it.</div></div>`);
-    if (r && !r.headersOk) out.push(`<div class="alert">${I.info}<div>Response headers unavailable, so hosting detection is limited.</div></div>`);
-    const d = state.diff;
-    if (d && state.tab === 'all' && (d.added.length || d.removed.length)) {
-      const parts = [];
-      if (d.added.length) parts.push(`${d.added.length} new`);
-      if (d.removed.length) parts.push(`${d.removed.length} gone`);
-      out.push(`<div class="alert ok">${I.info}<div>${parts.join(' · ')} since ${esc(fmtTime(d.since))}</div></div>`);
-    }
+    if (location.protocol === 'file:') out.push(`<div class="alert">${I.info}<div>This is a local file, not a website, so there's no server, headers or hosting to detect. Here's everything Deetz found in the page and the files it could read.</div></div>`);
+    else if (r && !r.headersOk) out.push(`<div class="alert">${I.info}<div>Response headers unavailable, so hosting detection is limited.</div></div>`);
     return out.length ? `<div class="alerts">${out.join('')}</div>` : '';
   }
 
@@ -389,10 +466,10 @@ svg{flex:none;display:block}
     const list = sortItems(items().filter((i) => inTab(tab, i)));
     let out = '';
     if (tab.id === 'all') {
-      out += list.length ? `<div class="list">${list.map((i) => rowHTML(i, added.has(i.id))).join('')}</div>` : '<div class="empty">Nothing detected yet.</div>';
+      out += list.length ? `<div class="list">${treeHTML(list, added)}</div>` : '<div class="empty">Nothing detected yet.</div>';
       const gone = state.diff ? state.diff.removed : [];
       if (gone.length) {
-        out += `<div class="group"><div class="label"><span>Gone since last scan</span><span>${gone.length}</span></div><div class="list">${gone.map((g) =>
+        out += `<div class="group"><div class="label"><span>Gone Since Last Scan</span><span>${gone.length}</span></div><div class="list">${gone.map((g) =>
           `<div class="item gone"><div class="row"><span class="dot" style="--c:var(--muted-foreground)"></span><span class="nm">${esc(g.name)}</span></div></div>`).join('')}</div></div>`;
       }
       return out;
@@ -403,6 +480,14 @@ svg{flex:none;display:block}
       out += `<div class="group"><div class="label"><span>${esc(CATS.get(cat))}</span><span>${g.length}</span></div><div class="list">${g.map((i) => rowHTML(i, added.has(i.id))).join('')}</div></div>`;
     }
     return out || '<div class="empty">Nothing in this category.</div>';
+  }
+
+  function treeHTML(list, added) {
+    const ids = new Set(list.map((i) => i.id));
+    const kids = new Map();
+    for (const i of list) if (i.parent && ids.has(i.parent)) kids.set(i.parent, [...(kids.get(i.parent) || []), i]);
+    return list.filter((i) => !(i.parent && ids.has(i.parent))).map((i) => rowHTML(i, added.has(i.id)) +
+      (kids.has(i.id) ? `<div class="kids"><span class="kn" title="${kids.get(i.id).length} under ${esc(i.name)}">${kids.get(i.id).length > 99 ? '99+' : kids.get(i.id).length}</span>${kids.get(i.id).map((k) => rowHTML(k, added.has(k.id))).join('')}</div>` : '')).join('');
   }
 
   function valHTML(i) {
@@ -484,7 +569,7 @@ ${open ? `<div class="detail">${sub ? `<div class="sub">${sub}</div>` : ''}${evi
 
     if (p.security) {
       const on = p.security.filter((s) => s.on).length;
-      out += `<div class="group"><div class="label"><span>Security headers</span><span>${on}/${p.security.length}</span></div><div class="list">${p.security.map((s) =>
+      out += `<div class="group"><div class="label"><span>Security Headers</span><span>${on}/${p.security.length}</span></div><div class="list">${p.security.map((s) =>
         `<div class="item"><div class="kv"><span class="k">${esc(s.label)}</span><span class="sp"></span><span class="badge ${s.on ? 'cat' : 'outline'}" style="--c:#16a34a">${s.on ? 'set' : 'missing'}</span></div></div>`).join('')}</div></div>`;
     }
 
@@ -621,7 +706,7 @@ ${open ? `<div class="detail"><div class="sub"><span class="badge cat">${esc(svc
     } catch { lateObs = null; }
     lateMO = new MutationObserver((muts) => {
       for (const m of muts) for (const n of m.addedNodes) {
-        if (n.nodeType === 1 && /^(?:SCRIPT|LINK|IFRAME|STYLE|NOSCRIPT)$/.test(n.nodeName) && n !== host) return scheduleLate();
+        if (n.nodeType === 1 && n !== host && (/^(?:SCRIPT|LINK|IFRAME|STYLE|NOSCRIPT)$/.test(n.nodeName) || n.nodeName.includes('-'))) return scheduleLate();
       }
     });
     lateMO.observe(document.documentElement, { childList: true, subtree: true });
@@ -752,6 +837,7 @@ ${open ? `<div class="detail"><div class="sub"><span class="badge cat">${esc(svc
     if (act === 'row') {
       const id = el.dataset.id;
       state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id);
+      if (id.startsWith('alert:')) { render(); return; }
       const body = wrap.querySelector('.body');
       const scroll = body.scrollTop;
       renderBody();
@@ -778,18 +864,23 @@ ${open ? `<div class="detail"><div class="sub"><span class="badge cat">${esc(svc
       const panel = wrap.querySelector('.panel');
       const r = panel.getBoundingClientRect();
       const sx = ev.clientX, sy = ev.clientY;
-      const start = { w: r.width, h: r.height, bottom: state.pos.bottom };
+      const start = { w: r.width, h: r.height, bottom: state.pos.bottom, right: state.pos.right };
       panel.classList.add('resizing');
       const move = (e) => {
+        const dx = e.clientX - sx, dy = e.clientY - sy;
         let w = start.w, h = start.h;
-        if (mode.includes('b')) h = Math.min(start.h + (e.clientY - sy), start.h + start.bottom - 4);
-        if (mode.includes('l')) w = start.w - (e.clientX - sx);
-        w = Math.max(MIN_W, Math.min(w, innerWidth - state.pos.right - 4));
+        if (mode.includes('b')) h = Math.min(start.h + dy, start.h + start.bottom - 4);
+        if (mode.includes('t')) h = Math.min(start.h - dy, innerHeight - start.bottom - 4);
+        if (mode.includes('l')) w = Math.min(start.w - dx, innerWidth - start.right - 4);
+        if (mode.includes('r')) w = Math.min(start.w + dx, start.w + start.right - 4);
+        w = Math.max(MIN_W, w);
         h = Math.max(MIN_H, h);
         state.size = { w: Math.round(w), h: Math.round(h) };
-        state.pos.bottom = start.bottom - (h - start.h);
+        state.pos.bottom = mode.includes('b') ? start.bottom - (h - start.h) : start.bottom;
+        state.pos.right = mode.includes('r') ? start.right - (w - start.w) : start.right;
         panel.style.cssText = sizeStyle();
         wrap.style.bottom = state.pos.bottom + 'px';
+        wrap.style.right = state.pos.right + 'px';
       };
       const up = () => {
         removeEventListener('pointermove', move, true);
@@ -822,6 +913,17 @@ ${open ? `<div class="detail"><div class="sub"><span class="badge cat">${esc(svc
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', up, true);
   });
+  wrap.addEventListener('wheel', (ev) => {
+    const vertical = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX);
+    const d = vertical ? ev.deltaY : ev.deltaX;
+    const sc = ev.composedPath().find((el) => el instanceof Element && wrap.contains(el) && (vertical
+      ? el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)
+      : el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)));
+    if (!sc) { ev.preventDefault(); return; }
+    const pos = vertical ? sc.scrollTop : sc.scrollLeft;
+    const max = vertical ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth;
+    if ((d < 0 && pos <= 0) || (d > 0 && pos >= max - 1)) ev.preventDefault();
+  }, { passive: false });
   wrap.addEventListener('dblclick', (ev) => {
     if (!ev.target.closest('[data-resize]')) return;
     state.size = null; saveUI(); render();

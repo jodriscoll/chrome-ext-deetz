@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#0a0a0a;--muted:#737373;--border:#e5e5e5;--primary:#171717;--primary-fg:#fafafa}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fafafa;--muted:#a3a3a3;--border:#262626;--primary:#e5e5e5;--primary-fg:#171717}}
+*{box-sizing:border-box}
+body{margin:0;width:300px;padding:14px;background:var(--bg);color:var(--fg);font:13px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+header img{width:20px;height:20px}
+p{margin:0 0 10px;color:var(--muted)}
+p b{color:var(--fg);font-weight:600}
+ol{margin:0 0 12px;padding-left:18px;color:var(--muted)}
+button{width:100%;height:32px;border:0;border-radius:6px;background:var(--primary);color:var(--primary-fg);font:inherit;font-weight:500;cursor:pointer}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><img src="../icons/icon-32.png" alt="">Deetz</header>
+<section id="file" hidden>
+  <p><b>This is a local file, not a website.</b> Deetz can still scan it, but Chrome only lets extensions read local files once you allow it.</p>
+  <ol>
+    <li>Turn on <b>Allow access to file URLs</b> for Deetz.</li>
+    <li>Reload this page and click Deetz again.</li>
+  </ol>
+  <button id="settings">Open Deetz settings</button>
+</section>
+<section id="blocked" hidden>
+  <p><b>Chrome doesn't let extensions run on this page.</b> That includes chrome:// pages, the New Tab page and the Chrome Web Store.</p>
+  <p>Open any website or local HTML file and click Deetz again.</p>
+</section>
+<script src="blocked.js"></script>
+</body>
+</html>

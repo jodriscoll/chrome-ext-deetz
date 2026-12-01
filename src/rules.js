@@ -8,26 +8,26 @@
 
   const CATEGORIES = [
     ['cms', 'CMS'],
-    ['headless', 'Content & media sources'],
-    ['commerce', 'Commerce & payments'],
+    ['headless', 'Content & Media Sources'],
+    ['commerce', 'Commerce & Payments'],
     ['frameworks', 'Frameworks'],
     ['theme', 'Theme'],
     ['plugins', 'Plugins'],
-    ['libs', 'JavaScript libraries'],
+    ['libs', 'JavaScript Libraries'],
     ['ai', 'AI & ML'],
     ['ui', 'UI & CSS'],
-    ['fonts', 'Fonts & icons'],
+    ['fonts', 'Fonts & Icons'],
     ['analytics', 'Analytics'],
     ['monitoring', 'Monitoring & RUM'],
-    ['marketing', 'Marketing & tags'],
-    ['ads', 'Advertising & affiliate'],
-    ['widgets', 'Widgets & embeds'],
-    ['privacy', 'Privacy & security'],
-    ['server', 'Server & runtime'],
+    ['marketing', 'Marketing & Tags'],
+    ['ads', 'Advertising & Affiliate'],
+    ['widgets', 'Widgets & Embeds'],
+    ['privacy', 'Privacy & Security'],
+    ['server', 'Server & Runtime'],
     ['hosting', 'Hosting & CDN'],
-    ['build', 'Build & language'],
-    ['packages', 'npm packages'],
-    ['security', 'Security headers'],
+    ['build', 'Build & Language'],
+    ['packages', 'npm Packages'],
+    ['security', 'Security Headers'],
     ['misc', 'Misc'],
   ];
 
@@ -361,7 +361,7 @@
     { id: 'reddit-pixel', name: 'Reddit Pixel', cat: 'marketing', js: { rdt: true }, src: [/redditstatic\.com\/ads\/pixel\.js/] },
     { id: 'bing-uet', name: 'Microsoft Advertising UET', cat: 'marketing', js: { uetq: true }, src: [host('bat.bing.com')] },
     { id: 'hubspot', name: 'HubSpot', cat: 'marketing', js: { _hsq: true, HubSpotConversations: true },
-      src: [host('hs-scripts.com', 'hs-analytics.net', 'hsforms.net', 'hscollectedforms.net', 'hs-banner.com')] },
+      src: [host('hs-scripts.com', 'hs-analytics.net', 'hsforms.net', 'hscollectedforms.net', 'hs-banner.com', 'usemessages.com')] },
     { id: 'marketo', name: 'Marketo', cat: 'marketing', js: { Munchkin: true, MktoForms2: true }, src: [host('marketo.net', 'mktoresp.com')] },
     { id: 'pardot', name: 'Salesforce Pardot', cat: 'marketing', js: { piAId: true }, src: [host('pardot.com')] },
     { id: 'mailchimp', name: 'Mailchimp', cat: 'marketing',
@@ -499,7 +499,8 @@
   };
   wp('gravityforms', 'Gravity Forms', { dom: ['.gform_wrapper', 'form[id^="gform_"]'], js: { gform: true } });
   wp(['wordpress-seo', 'wordpress-seo-premium'], 'Yoast SEO', {
-    html: [/optimized with the Yoast SEO(?: Premium)? plugin v?([\d.]+)/i], dom: ['script.yoast-schema-graph'] });
+    html: [/optimized with the Yoast SEO (?:Premium plugin v[\d.]+ \(Yoast SEO v|plugin v)([\d.]+)/i], dom: ['script.yoast-schema-graph'],
+    ids: [/Yoast SEO (Premium) plugin/] });
   wp('wp-rocket', 'WP Rocket', {
     meta: { generator: /WP Rocket\s*([\d.]+)/i },
     html: [/<!-- This website is like a Rocket/i],
@@ -553,6 +554,8 @@
   wp('perfmatters', 'Perfmatters');
   wp('redirection', 'Redirection');
   wp('safe-svg', 'Safe SVG');
+  wp('regenerate-thumbnails', 'Regenerate Thumbnails');
+  wp('wp-2fa', 'WP 2FA');
   wp('svg-support', 'SVG Support');
   wp('imagify', 'Imagify');
   wp('shortpixel-image-optimiser', 'ShortPixel');
@@ -777,6 +780,47 @@
   add('kustomer', 'Kustomer', 'widgets', { src: H('kustomerapp.com') });
   add('botpress', 'Botpress', 'ai', { src: H('botpress.cloud') });
   add('voiceflow', 'Voiceflow', 'ai', { src: H('voiceflow.com') });
+
+  add('zoho-salesiq', 'Zoho SalesIQ', 'widgets', {
+    src: H('salesiq.zoho.com', 'salesiq.zoho.eu', 'salesiq.zoho.in', 'salesiq.zoho.com.au', 'salesiq.zoho.jp',
+      'salesiq.zohopublic.com', 'salesiq.zohopublic.eu', 'salesiq.zohopublic.in', 'salesiq.zohopublic.com.au', 'salesiq.zohopublic.jp'),
+    js: { '$zoho.salesiq': true }, dom: ['script#zsiqscript', '#zsiq_float', '.zsiq_floatmain'] });
+  add('zoho-crm', 'Zoho CRM', 'marketing', { src: H('crm.zoho.com', 'crm.zoho.eu', 'crm.zoho.in', 'crm.zoho.com.au', 'crm.zoho.jp', 'crm.zohopublic.com') });
+  add('zoho-pagesense', 'Zoho PageSense', 'analytics', { src: H('pagesense.io') });
+  add('zoho-forms', 'Zoho Forms', 'widgets', { src: H('forms.zohopublic.com', 'forms.zohopublic.eu', 'forms.zohopublic.in', 'forms.zoho.com') });
+  add('zoho-campaigns', 'Zoho Campaigns', 'marketing', { src: H('campaigns.zoho.com', 'campaigns.zoho.eu', 'campaigns.zoho.in', 'maillist-manage.com') });
+  add('jivochat', 'JivoChat', 'widgets', { src: H('jivosite.com', 'jivo.chat'), js: { jivo_api: true } });
+  add('purechat', 'Pure Chat', 'widgets', { src: H('purechat.com'), js: { purechatApi: true } });
+  add('kommunicate', 'Kommunicate', 'widgets', { src: H('kommunicate.io') });
+  add('landbot', 'Landbot', 'ai', { src: H('landbot.io'), js: { Landbot: true } });
+  add('podium', 'Podium', 'widgets', { src: H('podium.com') });
+  add('birdeye', 'Birdeye', 'widgets', { src: H('birdeye.com') });
+  add('helpcrunch', 'HelpCrunch', 'widgets', { src: H('helpcrunch.com'), js: { HelpCrunch: true } });
+  add('chaport', 'Chaport', 'widgets', { src: H('chaport.com'), js: { chaport: true } });
+  add('trengo', 'Trengo', 'widgets', { src: H('trengo.eu', 'trengo.com'), js: { Trengo: true } });
+  add('gladly', 'Gladly', 'widgets', { src: H('gladly.com'), js: { Gladly: true } });
+  add('ada', 'Ada', 'ai', { src: H('ada.support'), js: { adaEmbed: true } });
+  add('salesforce-chat', 'Salesforce Chat', 'widgets', { src: H('salesforce-scrt.com', 'salesforceliveagent.com'), js: { embeddedservice_bootstrap: true, embedded_svc: true } });
+  add('dynamics-chat', 'Dynamics 365 Chat', 'widgets', { src: [/\/LiveChatBootstrapper\.js/i] });
+  add('twilio-webchat', 'Twilio Flex Webchat', 'widgets', { src: H('flex.twilio.com'), js: { 'Twilio.FlexWebChat': true } });
+  add('comm100', 'Comm100', 'widgets', { src: H('comm100.com', 'comm100.io'), js: { Comm100API: true } });
+  add('snapengage', 'SnapEngage', 'widgets', { src: [/code\.snapengage\.com/i], js: { SnapEngage: true } });
+  add('liveagent', 'LiveAgent', 'widgets', { src: H('ladesk.com'), js: { LiveAgent: true } });
+  add('sprinklr', 'Sprinklr Chat', 'widgets', { src: H('sprinklr.com') });
+  add('tiledesk', 'Tiledesk', 'widgets', { src: H('tiledesk.com'), js: { Tiledesk: true } });
+  add('zowie', 'Zowie', 'ai', { src: H('getzowie.com') });
+  add('yellow-ai', 'Yellow.ai', 'ai', { src: H('yellowmessenger.com', 'yellow.ai') });
+  add('haptik', 'Haptik', 'ai', { src: H('haptikapi.com') });
+  add('verloop', 'Verloop', 'ai', { src: H('verloop.io') });
+  add('manychat', 'ManyChat', 'marketing', { src: H('manychat.com') });
+  add('chatbot-com', 'ChatBot', 'ai', { src: H('chatbot.com') });
+  add('botsonic', 'Botsonic', 'ai', { src: H('botsonic.com') });
+  add('customgpt', 'CustomGPT', 'ai', { src: H('customgpt.ai') });
+  add('bot-framework', 'Microsoft Bot Framework Web Chat', 'ai', { src: H('cdn.botframework.com'), js: { WebChat: true } });
+  add('dialogflow-messenger', 'Dialogflow Messenger', 'ai', { src: [/dialogflow-console\/fast\/messenger/i], dom: ['df-messenger'] });
+  add('watson-assistant', 'IBM watsonx Assistant', 'ai', { src: H('assistant.watson.appdomain.cloud'), js: { watsonAssistantChatOptions: true } });
+  add('fb-customer-chat', 'Facebook Customer Chat', 'widgets', { src: [/xfbml\.customerchat\.js/i], dom: ['.fb-customerchat'] });
+  add('whatsapp-chat', 'WhatsApp Chat Link', 'widgets', { dom: ['a[href*="wa.me/"]', 'a[href*="api.whatsapp.com/send"]'] });
 
   add('brightcove', 'Brightcove', 'widgets', { src: H('brightcove.net', 'brightcove.com') });
   add('dailymotion', 'Dailymotion', 'widgets', { src: H('dailymotion.com', 'dmcdn.net') });
