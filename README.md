@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/store/screenshot-1-all.png" alt="Deetz panel listing the CMS, frameworks, plugins and services detected on a page" width="840">
+  <img src="docs/store/blueprint/screenshot-1-stack.png" alt="Drawing of a page with numbered callouts for each technology Deetz found, and a table of findings with versions and evidence" width="840">
 </p>
 
 ---
@@ -51,8 +51,8 @@ Technology profilers like Wappalyzer list what a page loaded. Deetz also tells y
 
 | | |
 |---|---|
-| <img src="docs/store/screenshot-2-plugins.png" alt="Plugins tab with WordPress and Craft plugins and their versions"> | <img src="docs/store/screenshot-3-activity.png" alt="Activity tab logging network calls and form submits in Watch mode"> |
-| <img src="docs/store/screenshot-4-search.png" alt="Source search across the page HTML and every JS and CSS file"> | <img src="docs/store/screenshot-5-page.png" alt="Page tab with requests, API routes, source maps and security headers"> |
+| <img src="docs/store/blueprint/screenshot-2-evidence.png" alt="Detail drawing of a form next to the Deetz panel showing the evidence for Gravity Forms"> | <img src="docs/store/blueprint/screenshot-3-plugins.png" alt="WordPress plugin tree showing which were found on the page, in the REST index or from readme.txt"> |
+| <img src="docs/store/blueprint/screenshot-4-panel.png" alt="The Deetz panel with callouts for tabs, versions, nested plugins, rescan, copy and resize"> | <img src="docs/store/blueprint/screenshot-5-search.png" alt="Files Deetz read feeding into source search results in the panel"> |
 
 ## What it detects
 

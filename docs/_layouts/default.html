@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title | default: "Deetz" }}</title>
+<style>
+:root{color-scheme:light dark;--fg:#1d2733;--muted:#5e6772;--line:#e4e2db;--code:#f1efe8;--bg:#fbfaf6}
+@media (prefers-color-scheme:dark){:root{--fg:#e8e6df;--muted:#a3a29c;--line:#2c2f33;--code:#202326;--bg:#141618}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:56px 24px 80px}
+h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 8px}
+p,ul{margin:0 0 16px}
+li{margin:4px 0}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+a{color:inherit}
+em{color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:0 0 16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+{{ content }}
+</main>
+</body>
+</html>

@@ -1,10 +1,10 @@
-# Deetz privacy policy
+# Deetz Privacy Policy
 
-_Last updated: November 18, 2026_
+_Last updated: December 1, 2026_
 
 Deetz is a Chrome extension that shows which technologies a web page is built with. This policy explains what it reads, what it stores, and what it sends. The short version: **Deetz has no servers, collects nothing, and sends nothing to its developer or to any third party.**
 
-## What Deetz reads
+## What Deetz Reads
 
 Deetz only runs on a tab when you click its toolbar icon or press its keyboard shortcut. It then reads, inside your browser:
 
@@ -15,7 +15,7 @@ Deetz only runs on a tab when you click its toolbar icon or press its keyboard s
 
 All of this is analyzed locally, inside the extension, and displayed in the Deetz panel.
 
-## Network requests Deetz makes
+## Network Requests Deetz Makes
 
 To read details the page itself doesn't expose, Deetz makes a few requests **to the site you are viewing**, from your browser:
 
@@ -27,11 +27,11 @@ To read details the page itself doesn't expose, Deetz makes a few requests **to 
 
 These are the same files your browser already downloads when it shows the page, plus the public REST index above. Requests to the site's own origin include your normal cookies for that site, exactly like the page's own requests. Nothing is sent to the developer of Deetz or to anyone else.
 
-## Watch mode and Activity
+## Watch Mode and Activity
 
 If you turn on **Watch**, Deetz also records the network calls and form submissions the page makes while the panel is open, and shows them in the Activity tab: the method, address, status code, timing, and the **names** of the fields sent in JSON or form bodies. **Field values are never displayed or stored.** This log exists only in the open panel and is discarded when you close it or leave the page.
 
-## What Deetz stores
+## What Deetz Stores
 
 Deetz uses `chrome.storage.local`, which stays on your device and is not synced:
 
@@ -47,7 +47,7 @@ You can delete all of it at any time by removing the extension from `chrome://ex
 
 Deetz writes to your clipboard only when you choose **Copy as Markdown** or **Copy as JSON**. It never reads your clipboard.
 
-## What Deetz does not do
+## What Deetz Does Not Do
 
 - No analytics, telemetry, crash reporting, or tracking of any kind.
 - No accounts, no ads, no remote code. Everything Deetz runs ships inside the extension package.
