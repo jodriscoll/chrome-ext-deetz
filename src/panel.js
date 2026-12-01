@@ -111,9 +111,9 @@ svg{flex:none;display:block}
 @keyframes breathe{0%,100%{opacity:1}50%{opacity:.35}}
 .title span{display:block;font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actions{display:flex;align-items:center;gap:2px}
-.since{margin-right:4px;font-size:11px;color:var(--muted-foreground);white-space:nowrap;font-variant-numeric:tabular-nums;cursor:default;opacity:0;animation:since-fade 6s ease forwards;transition:opacity .25s}
-.since:hover,.since:has(+ .btn:hover){animation:none;opacity:1}
-@keyframes since-fade{0%,70%{opacity:1}100%{opacity:0}}
+.since{overflow:hidden;max-width:0;margin-right:0;font-size:11px;color:var(--muted-foreground);white-space:nowrap;font-variant-numeric:tabular-nums;cursor:default;opacity:0;animation:since-fade 6s ease forwards;transition:opacity .25s,max-width .25s,margin-right .25s}
+.since:has(+ .btn:hover){animation:none;opacity:1;max-width:140px;margin-right:4px}
+@keyframes since-fade{0%,70%{opacity:1;max-width:140px;margin-right:4px}100%{opacity:0;max-width:0;margin-right:0}}
 
 .btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:calc(var(--radius) - 2px);color:var(--muted-foreground);transition:background .15s,color .15s}
 .btn:hover{background:var(--accent);color:var(--accent-foreground)}

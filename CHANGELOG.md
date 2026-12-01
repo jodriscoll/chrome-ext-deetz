@@ -4,6 +4,12 @@ All notable changes to Deetz are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.0] - December 1, 2026
+
+### Fixed
+- Rescans no longer count Deetz's own requests (`readme.txt`, `/wp-json/`, theme `style.css`) as files the page loaded. Before, a plugin Deetz only looked up could show as found.
+- The "Updated" time beside Rescan no longer takes room from the site name once it fades. Hover over Rescan to see it.
+
 ## [0.4.0] - December 1, 2026
 
 ### Added

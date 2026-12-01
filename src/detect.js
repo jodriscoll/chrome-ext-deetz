@@ -43,6 +43,9 @@
     return [...s];
   }
 
+  const OWN = new Set();
+  const ownFetch = (url, opts) => { OWN.add(url); return fetch(url, opts); };
+
   function collectUrls() {
     const set = new Set();
     const add = (u) => {
@@ -55,7 +58,7 @@
     document.querySelectorAll('[srcset]').forEach((e) =>
       (e.getAttribute('srcset') || '').split(',').forEach((p) => add(p.trim().split(/\s+/)[0])));
     document.querySelectorAll('iframe[src],video[src],audio[src],source[src],embed[src]').forEach((e) => add(e.getAttribute('src')));
-    try { performance.getEntriesByType('resource').forEach((e) => add(e.name)); } catch {}
+    try { performance.getEntriesByType('resource').forEach((e) => { if (!(e.initiatorType === 'fetch' && OWN.has(e.name))) add(e.name); }); } catch {}
     return [...set].slice(0, 5000);
   }
 
@@ -72,7 +75,7 @@
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 6000);
     try {
-      const res = await fetch(location.href, { credentials: 'include', cache: 'no-store', signal: ctrl.signal });
+      const res = await ownFetch(location.href, { credentials: 'include', cache: 'no-store', signal: ctrl.signal });
       const h = {};
       res.headers.forEach((v, k) => { k = k.toLowerCase(); h[k] = h[k] ? h[k] + ', ' + v : v; });
       ctrl.abort();
@@ -88,7 +91,7 @@
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 4000);
       try {
-        const res = await fetch(url, { signal: ctrl.signal, credentials: sameOrigin(url) ? 'include' : 'omit' });
+        const res = await ownFetch(url, { signal: ctrl.signal, credentials: sameOrigin(url) ? 'include' : 'omit' });
         if (!res.ok || !res.body) return null;
         const reader = res.body.getReader();
         const dec = new TextDecoder();
@@ -113,7 +116,7 @@
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 12000);
       try {
-        const res = await fetch(url, { signal: ctrl.signal, credentials: sameOrigin(url) ? 'include' : 'omit' });
+        const res = await ownFetch(url, { signal: ctrl.signal, credentials: sameOrigin(url) ? 'include' : 'omit' });
         if (!res.ok) return null;
         const map = res.headers.get('sourcemap') || res.headers.get('x-sourcemap');
         const text = await res.text();
@@ -488,7 +491,7 @@
     const t = setTimeout(() => ctrl.abort(), 5000);
     let text, namespaces;
     try {
-      const res = await fetch(url, { credentials: 'omit', signal: ctrl.signal });
+      const res = await ownFetch(url, { credentials: 'omit', signal: ctrl.signal });
       if (!res.ok) return;
       text = await res.text();
       namespaces = JSON.parse(text).namespaces;
