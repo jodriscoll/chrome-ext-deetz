@@ -38,7 +38,10 @@ Technology profilers like Wappalyzer list what a page loaded. Deetz also tells y
 |---|---|
 | **Tabs** | All · Stack · Plugins · Services · Hosting · Security · Page · Activity, with Search pinned on the right. Empty tabs hide themselves. |
 | **Evidence** | Click any row: tags, provenance, version source, and every signal that matched. Heuristic-only matches are marked _likely_; inferred ones _implied_. |
-| **Late loaders** | Tag managers, analytics and widgets that load after the page are picked up automatically while the panel is open. |
+| **Plugin tree** | In the All tab, a CMS's theme, plugins and apps sit under it (WordPress, Shopify, Craft CMS), with a count where the branch starts. |
+| **Stack summary** | The Stack tab opens with the named stack the findings add up to (LAMP, LEMP, Ruby on Rails, Django, .NET, Jamstack or Node.js). Click it for the reason and a link to learn more. |
+| **Scan Limited** | When an ad blocker or privacy extension hides content or blocks the page's scripts, a notice at the top of the All and Services tabs says so and names what was blocked. |
+| **Late loaders** | Tag managers, analytics, chat widgets and chatbots that load after the page are picked up automatically while the panel is open. |
 | **Watch & Activity** | Rescans when the page changes and logs network calls and form submits live: method, path, status, timing, and field names (never values). |
 | **Source search** | Search the HTML and every JS/CSS file Deetz read. Case, whole word and regex. |
 | **New & gone** | Compared with your previous visit to the site. |
@@ -95,13 +98,13 @@ Chrome blocks every extension from `file://` pages until you allow it. To scan a
 | Control | What it does |
 |---|---|
 | Toolbar icon / **Alt+Shift+D** | Open → restore from minimized → close |
-| ⟳ | Rescan now |
+| ⟳ | Rescan now. Hover to see when the last scan ran. |
 | 👁 Watch | Rescan on page changes and log network activity (opens the Activity tab) |
 | ☀ / ☾ / 🖥 | Theme: Light, Dark, or follow the system |
 | ⧉ | Copy results as Markdown or JSON |
 | – | Minimize to a draggable pill |
 | Header | Drag to move |
-| Bottom edge · left edge · corner | Drag to resize; double-click to reset |
+| Any edge or corner | Drag to resize; double-click to reset |
 
 ## How it works
 
@@ -116,7 +119,7 @@ A scan gathers, all inside the browser:
 
 1. **URLs** from the DOM and the Performance API (scripts, styles, images, fonts, fetch/XHR).
 2. **HTML, meta tags, cookie names**, and **response headers** (a same-origin re-request of the page).
-   On WordPress, also the public REST index (`/wp-json/`), whose namespaces name the plugins that register API routes, including ones that load nothing on the page, plus the fields, statuses and meta keys plugins add to it. A plugin whose version the page doesn't show gets it from its public `readme.txt`.
+   On WordPress, also the public REST index (`/wp-json/`), whose namespaces name the plugins that register API routes, including ones that load nothing on the page, plus the fields, statuses and meta keys plugins add to it.
 3. **JS globals** from the page's own world, plus React and Vue instances attached to DOM nodes.
 4. **Code:** the full text of the page's JS and CSS (same-origin and CORS-friendly CDNs), used for bundle signatures, license banners, language level, API routes and source maps.
 5. **Fonts** from `document.fonts`.
@@ -167,12 +170,14 @@ npm install
 npx playwright install chromium   # once, for tests and icon rendering
 
 npm run check     # syntax-check every source file, script and the manifest
-npm test          # end-to-end tests (116 checks across WordPress, Next.js, Craft CMS, Shopify, Expo and a kitchen-sink fixture)
+npm test          # end-to-end tests (141 checks across WordPress, Next.js, Craft CMS, Shopify, Expo and a kitchen-sink fixture)
 npm run icons     # re-render icons/*.png from design/*.svg
-npm run package   # build dist/deetz-<version>.zip for the Chrome Web Store
+npm run package   # build dist/deetz-<version>.zip, then run the full test suite against the files inside it
 ```
 
-`npm test` loads the real extension into Chromium, serves the fixture sites offline, and checks detections, versions, provenance, late-load pickup and the Activity log (including that field values never appear).
+`npm test` loads the real extension into Chromium, serves the fixture sites offline, and checks detections, versions, provenance, late-load pickup and the Activity log (including that field values never appear). It also fails if a scan takes 4 seconds or more, makes more than 45 requests, requests anything that returns 404, or guesses `readme.txt` paths.
+
+`npm run package` deletes the zip if any check fails, or if the zip contains a file or folder starting with `_`, which Chrome reserves.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for adding rules, tests and the release process.
 

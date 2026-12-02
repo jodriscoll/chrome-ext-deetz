@@ -63,6 +63,6 @@ Fixtures must not contain real customer data: no real analytics IDs, API keys, p
 
 1. Move **Unreleased** entries in `CHANGELOG.md` under a new version and date.
 2. Bump `version` in both `manifest.json` and `package.json` (they must match).
-3. `npm test && npm run package`
+3. `npm run package`. It builds the zip, then runs the full end-to-end suite against the files inside that zip. If any check fails, or the zip contains a file or folder starting with `_`, the zip is deleted.
 4. Upload `dist/deetz-<version>.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 5. Tag the release: `git tag v<version> && git push --tags`.

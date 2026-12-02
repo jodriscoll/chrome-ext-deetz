@@ -4,6 +4,15 @@ All notable changes to Deetz are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [0.5.1] - December 1, 2026
+
+### Added
+- `npm run package` now runs the full end-to-end suite against the files inside the built zip, and deletes the zip if anything fails or if any file or folder starts with `_`.
+- New checks in that suite: a scan finishes in under 4 seconds, makes at most 45 requests, never requests anything that returns 404, and never guesses `readme.txt` paths. Plugins listed in the site's `/wp-json/` index are now tested too.
+
+### Removed
+- **Plugin version lookups from `readme.txt`.** Deetz guessed up to six `readme.txt` locations per WordPress plugin, so a site with 40 plugins got dozens of 404 requests, errors in its console and a scan of 30 seconds or more, and a security plugin could read the traffic as a scan. Deetz now makes one request to the site's own `/wp-json/` index and takes versions only from what the page loads.
+
 ## [0.5.0] - December 1, 2026
 
 ### Fixed

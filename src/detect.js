@@ -516,30 +516,6 @@
     }
   }
 
-  async function wordpressReadmes(ctx, found) {
-    if (!found.has('wordpress')) return;
-    const own = ctx.urls.map((u) => /^(.*?\/(?:wp-content|app))\/(?:plugins|mu-plugins|themes)\//i.exec(u)).find((m) => m && sameOrigin(m[1]));
-    const base = own ? own[1] : location.origin + '/wp-content';
-    const todo = [...found.entries()].filter(([id, e]) => id.startsWith('wp:') && !e.vers.length).slice(0, 25);
-    const versionFor = async (id, e) => {
-      const slugs = e.slug ? [e.slug] : [...(e.rule.wpSlug || [id.slice(3)])];
-      const dirs = e.mu ? ['mu-plugins'] : ['plugins', 'mu-plugins'];
-      for (const slug of slugs.slice(0, 3)) {
-        for (const dir of dirs) {
-          const url = `${base}/${dir}/${slug}/readme.txt`;
-          const txt = await readHead(url, 2048);
-          if (!txt || !/^\s*===.+===/m.test(txt)) continue;
-          const m = /^\s*Stable tag:\s*(\d+(?:\.\d+){0,3})\s*$/mi.exec(txt);
-          if (!m) return;
-          e.vers.push({ v: m[1], prio: PRIO.file, from: 'file' });
-          e.ev.push({ type: 'file', value: url, note: `Stable tag: ${m[1]}` });
-          return;
-        }
-      }
-    };
-    for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(([id, e]) => versionFor(id, e).catch(() => {})));
-  }
-
   const mode = (arr) => {
     if (!arr.length) return null;
     const c = new Map();
@@ -869,7 +845,6 @@
     }
     await wordpressAssets(ctx, found);
     await wordpressRest(ctx, found);
-    await wordpressReadmes(ctx, found);
     const maps = await readSourceMaps(code);
     for (const fn of [fontsInUse, languageLevel, securityHeaders, packagesFromUrls]) {
       try { fn(ctx, found); } catch (err) { console.debug('[Deetz]', fn.name, err); }

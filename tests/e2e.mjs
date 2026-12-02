@@ -7,7 +7,8 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const FIX = (f) => fs.readFileSync(path.join(ROOT, 'tests/fixtures', f));
 
 const EXT = fs.mkdtempSync(path.join(os.tmpdir(), 'deetz-ext-'));
-for (const f of ['manifest.json', 'src', 'icons']) fs.cpSync(path.join(ROOT, f), path.join(EXT, f), { recursive: true });
+const SRC = process.env.DEETZ_EXT_DIR || ROOT;
+for (const f of ['manifest.json', 'src', 'icons']) fs.cpSync(path.join(SRC, f), path.join(EXT, f), { recursive: true });
 const mf = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json')));
 mf.host_permissions = ['<all_urls>'];
 fs.writeFileSync(path.join(EXT, 'manifest.json'), JSON.stringify(mf));
@@ -43,7 +44,7 @@ const SITES = {
 
 const EXPECT = {
   'wordpress.test': {
-    has: [['WordPress', '7.1.4'], ['Gravity Forms', '3.1.3'], ['WP Rocket', '3.23.5.1'], ['Yoast SEO'], ['EWWW Image Optimizer'],
+    has: [['WordPress', '7.1.4'], ['Redirection'], ['Gravity Forms', '3.1.3'], ['WP Rocket', '3.23.5.1'], ['Yoast SEO'], ['EWWW Image Optimizer'],
       ['Acme Co', '2.4.0'], ['jQuery', '3.3.1'], ['Slick', '1.0.1'], ['LazySizes'], ['PHP', '8.3.36'], ['Cloudflare'], ['Plesk'],
       ['Google Tag Manager'], ['Google Analytics'], ['reCAPTCHA'], ['Adobe Fonts'], ['Cloudflare Email Obfuscation'], ['HSTS']],
     tags: [['Google Tag Manager', 'GTM-TEST123'], ['EWWW Image Optimizer', 'must-use']],
@@ -74,6 +75,8 @@ const EXPECT = {
   },
 };
 
+const REST = { 'wordpress.test': { namespaces: ['oembed/1.0', 'wp/v2', 'yoast/v1', 'gf/v2', 'redirection/v1'] } };
+
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) { passed++; } else { failed++; console.log('  ✗ ' + msg); } };
 
@@ -95,8 +98,12 @@ await ctx.route('**/*', (route) => {
   if (/\.js$/.test(u.pathname)) return route.fulfill({ status: 200, contentType: 'application/javascript', body: '', headers: cors });
   if (/^\/api\//.test(u.pathname) || /\.json$/.test(u.pathname) || u.hostname.endsWith('supabase.co'))
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}', headers: cors });
+  if (site && u.pathname === '/wp-json/') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(REST[u.hostname] || { namespaces: ['wp/v2'] }) });
+  if (site) return route.fulfill({ status: 404, body: '' });
   return route.fulfill({ status: 200, body: '' });
 });
+let watching = null;
+ctx.on('response', (res) => { if (watching) watching.push({ url: res.url(), status: res.status() }); });
 let [sw] = ctx.serviceWorkers();
 if (!sw) sw = await ctx.waitForEvent('serviceworker');
 
@@ -128,8 +135,18 @@ for (const host of Object.keys(SITES)) {
   page.on('pageerror', (e) => { if (!/__d is not defined/.test(String(e))) errors.push(String(e)); });
   await page.goto(url);
   await page.waitForTimeout(400);
+  watching = [];
   await openPanel(url);
   await page.waitForTimeout(2500);
+  const foot = await page.locator('deetz-panel').evaluate((h) => h.shadowRoot.querySelector('.foot').innerText);
+  const ms = Number((/(\d+) ms/.exec(foot) || [])[1]);
+  ok(ms > 0 && ms < 4000, `first scan finishes in under 4 s (took ${ms} ms)`);
+  const made = watching;
+  watching = null;
+  const misses = made.filter((r) => r.status === 404);
+  ok(misses.length === 0, `scan requests nothing that 404s (${misses.map((r) => new URL(r.url).pathname).join(', ')})`);
+  ok(!made.some((r) => /readme\.txt/i.test(r.url)), 'scan never guesses readme.txt paths');
+  ok(made.length <= 45, `scan makes at most 45 requests (made ${made.length})`);
 
   const P = (sel) => page.locator('deetz-panel').locator(sel);
   ok(await P('.panel').isVisible(), 'panel is visible');
